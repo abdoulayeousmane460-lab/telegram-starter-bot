@@ -1,24 +1,33 @@
-// Your bot's behaviour. Add commands here; grammY's docs (grammy.dev) cover
-// keyboards, sessions, files, inline queries and everything else.
-
-import { InlineKeyboard } from "grammy"
-
 export function registerCommands(bot) {
   bot.command("start", (ctx) =>
-    ctx.reply(`Hi ${ctx.from?.first_name ?? "there"}. I am alive and hosted on FadeHost. Send /help to see what I can do.`, {
-      reply_markup: new InlineKeyboard().text("Ping me", "ping"),
-    }),
+    ctx.reply(
+      "👋 Bienvenue sur AbdelR9save vidéo.\n\n" +
+      "Envoie-moi le lien d’une vidéo TikTok que tu as le droit de télécharger."
+    )
   )
 
   bot.command("help", (ctx) =>
-    ctx.reply(["Commands:", "/start  say hello", "/help   this list", "/ping   check I am awake", "/id     show chat and user ids", "", "Send me any text and I echo it back."].join("\n")),
+    ctx.reply(
+      "📥 Envoie simplement un lien TikTok.\n" +
+      "Exemple : https://www.tiktok.com/@utilisateur/video/..."
+    )
   )
 
-  bot.command("ping", (ctx) => ctx.reply("pong"))
+  bot.on("message:text", async (ctx) => {
+    const text = ctx.message.text.trim()
 
-  bot.command("id", (ctx) => ctx.reply(`Chat id: ${ctx.chat.id}\nYour id: ${ctx.from?.id ?? "unknown"}`))
+    if (
+      text.includes("tiktok.com/") ||
+      text.includes("vm.tiktok.com/") ||
+      text.includes("vt.tiktok.com/")
+    ) {
+      await ctx.reply(
+        "✅ Lien TikTok détecté.\n\n" +
+        "⏳ Le téléchargement sera ajouté à l’étape suivante."
+      )
+      return
+    }
 
-  bot.callbackQuery("ping", (ctx) => ctx.answerCallbackQuery({ text: "pong" }))
-
-  bot.on("message:text", (ctx) => ctx.reply(ctx.message.text))
+    await ctx.reply("❌ Envoie-moi un lien TikTok valide.")
+  })
 }
